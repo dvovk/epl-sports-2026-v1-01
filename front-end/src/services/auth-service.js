@@ -2,7 +2,7 @@ import { post } from '../data/crud';
  
 class AuthService {
     constructor() {
-        this.baseUrl = 'http://localhost:5000/auth';
+        this.baseUrl = 'http://localhost:5002/auth';
         this.loginUrl = `${this.baseUrl}/login`;
         this.registerUrl = `${this.baseUrl}/signup`;
     }

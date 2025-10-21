@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect } from 'react'
 import { ethers } from 'ethers'
 import toast from 'react-hot-toast'
+import {authService} from './../services/authService'
 
 const AuthContext = createContext()
 
@@ -54,6 +55,8 @@ export const AuthProvider = ({ children }) => {
       }
 
       const account = accounts[0]
+
+      const chainId = await window.ethereum.request({ method: 'eth_chainId' });
       
       // Sign message for authentication
       const message = `Sign this message to authenticate with World Cup Betting App. Nonce: ${Date.now()}`
@@ -70,17 +73,26 @@ export const AuthProvider = ({ children }) => {
         return false
       }
 
+      const resp = await authService.loginWithWallet({
+        walletAddress:account,
+        signature:signature,
+        message:message,
+        chain:chainId
+      })
+
       const userData = {
         address: account,
         type: 'metamask',
         name: `Wallet ${account.slice(0, 6)}...${account.slice(-4)}`,
         avatar: null
-      }
+      }      
 
       setUser(userData)
       setWalletType('metamask')
-      localStorage.setItem('user', JSON.stringify(userData))
+      
       localStorage.setItem('walletType', 'metamask')
+      localStorage.setItem('user', resp.user)
+      localStorage.setItem('auth_token', resp.token)
       
       toast.success('MetaMask connected successfully!')
       return true
