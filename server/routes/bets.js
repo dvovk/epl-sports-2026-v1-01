@@ -141,4 +141,34 @@ router.post('/submit', async (req, res) => {
     }
 })
 
+router.get('/count', async (req, res) => {
+    try {
+        const user = req.user || {};
+        const userId = (user.id || user._id || '').toString();
+
+        if (!userId) {
+            return res.status(401).json({
+                success: false,
+                message: 'User not authenticated',
+                data: {}
+            });
+        }
+
+        const count = await UpcomingGameBet.countDocuments({ userId });
+
+        return res.status(200).json({
+            success: true,
+            message: '',
+            data: { count }
+        });
+    } catch (error) {
+        console.error('Failed to fetch upcoming game bet count:', error);
+        return res.status(500).json({
+            success: false,
+            message: error.message,
+            data: {}
+        });
+    }
+})
+
 module.exports = router;
