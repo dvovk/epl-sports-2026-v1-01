@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const path = require('path');
 const fs = require('fs').promises;
+const UpcomingGame = require('../models/UpcomingGame');
 
 // Load game data
 let gamesData = null;
@@ -123,43 +124,6 @@ router.get('/', async (req, res) => {
   }
 });
 
-// GET /api/games/:gameId - Get specific game
-router.get('/:gameId', async (req, res) => {
-  try {
-    if (!gamesData) {
-      await loadGameData();
-    }
-    
-    const { gameId } = req.params;
-    const game = gamesData.games.find(g => g.gameId === gameId);
-    
-    if (!game) {
-      return res.status(404).json({
-        success: false,
-        message: 'Game not found'
-      });
-    }
-    
-    // Get prediction for this game
-    const prediction = predictionsData.find(p => p.gameId === gameId);
-    
-    res.json({
-      success: true,
-      data: {
-        ...game,
-        prediction
-      }
-    });
-  } catch (error) {
-    console.error('Error fetching game:', error);
-    res.status(500).json({
-      success: false,
-      message: 'Failed to fetch game',
-      error: error.message
-    });
-  }
-});
-
 // GET /api/games/predictions - Get AI predictions
 router.get('/predictions', async (req, res) => {
   try {
@@ -231,16 +195,20 @@ router.get('/groups', async (req, res) => {
 // GET /api/games/upcoming - Get upcoming games
 router.get('/upcoming', async (req, res) => {
   try {
-    if (!gamesData) {
-      await loadGameData();
-    }
-    
+    const limit = Math.max(
+      1,
+      Math.min(50, parseInt(req.query.limit, 10) || 10)
+    );
     const now = new Date();
-    const upcomingGames = gamesData.games
-      .filter(game => new Date(game.date) > now)
-      .sort((a, b) => new Date(a.date) - new Date(b.date))
-      .slice(0, 10); // Limit to next 10 games
-    
+
+    const upcomingGames = await UpcomingGame.find({
+      date: { $gte: now }
+    })
+      .sort({ date: 1 })
+      .limit(limit)
+      .lean()
+      .exec();
+
     res.json({
       success: true,
       data: upcomingGames,
@@ -251,6 +219,43 @@ router.get('/upcoming', async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Failed to fetch upcoming games',
+      error: error.message
+    });
+  }
+});
+
+// GET /api/games/:gameId - Get specific game
+router.get('/:gameId', async (req, res) => {
+  try {
+    if (!gamesData) {
+      await loadGameData();
+    }
+    
+    const { gameId } = req.params;
+    const game = gamesData.games.find(g => g.gameId === gameId);
+    
+    if (!game) {
+      return res.status(404).json({
+        success: false,
+        message: 'Game not found'
+      });
+    }
+    
+    // Get prediction for this game
+    const prediction = predictionsData.find(p => p.gameId === gameId);
+    
+    res.json({
+      success: true,
+      data: {
+        ...game,
+        prediction
+      }
+    });
+  } catch (error) {
+    console.error('Error fetching game:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to fetch game',
       error: error.message
     });
   }

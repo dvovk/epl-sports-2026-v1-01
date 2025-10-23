@@ -1,25 +1,32 @@
 const mongoose = require('mongoose');
 const User = require('../models/User');
 const Team = require('../models/Team');
-const TeamStats = require('../models/TeamStats');
 const Fixture = require('../models/Fixture');
+const UpcomingGame = require('../models/UpcomingGame');
 
 mongoose.Promise = global.Promise
 
-module.exports = (settings) => {
-  console.log("Connecting to database")
-  /*mongoose.connect(settings.db)
-  let db = mongoose.connection
+module.exports = (settings = {}) => {
+  const connectionString = settings.db || process.env.MONGODB_URI;
 
-  db.once('open', err => {
-    if (err) {
-      throw err
-    }
+  if (!connectionString) {
+    throw new Error('Database connection string is not defined. Set config/settings.js or MONGODB_URI environment variable.');
+  }
+
+  console.log('Connecting to database');
+  mongoose.connect(connectionString);
+  let db = mongoose.connection;
+
+  db.once('open', async () => {
     console.log('MongoDB ready!');
     User.seedAdminUser();
-    Team.seedTeams();
-    TeamStats.seedTeamStats();
-    Fixture.seedEmptyFixtures();
+    try {
+      await Team.seedTeams();
+      await UpcomingGame.seedUpcomingGames();
+      await Fixture.seedEmptyFixtures();
+    } catch (err) {
+      console.error('Seeding error:', err);
+    }
   })
-  db.on('error', err => console.log(`Database error: ${err}`))*/
+  db.on('error', err => console.log(`Database error: ${err}`))
 }

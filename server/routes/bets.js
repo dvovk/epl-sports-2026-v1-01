@@ -1,6 +1,8 @@
 const express = require('express');
 const Fixture = require('../models/Fixture');
 const UserBets = require('../models/UserBets');
+const User = require('../models/User')
+const mongoose = require('mongoose');
 
 const router = new express.Router();
 
@@ -74,16 +76,17 @@ function GetGameStatsWithExistingBets(fixture, bets) {
 
 router.post('/submit', async (req, res) => {
     const userId = req.user._id;
+
     const gameIds = Object.values(req.body)
         .filter(g => g.gameId !== '')
         .map(g => g.gameId);
 
     try {
         //delete existing bets if any
-        await UserBets.remove({
+       await UserBets.deleteMany({  // Dùng deleteMany thay vì remove
             userId: userId,
-            gameId: { $in: gameIds }
-        })
+            gameId: { $in: gameIds.map(id => new mongoose.Types.ObjectId(id)) }
+        });
 
         //create new bets
         for (let game of Object.values(req.body)) {

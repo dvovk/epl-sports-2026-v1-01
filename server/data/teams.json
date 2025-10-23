@@ -98,5 +98,25 @@
     "name": "Wolverhampton Wanderers",
     "short_name": "wolves",
     "club_code": "WOL"
+  },
+  {
+    "name": "Argentina",
+    "short_name": "argentina",
+    "club_code": "ARG"
+  },
+  {
+    "name": "Brazil",
+    "short_name": "brazil",
+    "club_code": "BRA"
+  },
+  {
+    "name": "France",
+    "short_name": "france",
+    "club_code": "FRA"
+  },
+  {
+    "name": "Germany",
+    "short_name": "germany",
+    "club_code": "GER"
   }
 ]

@@ -5,6 +5,7 @@ const morgan = require('morgan');
 const compression = require('compression');
 const rateLimit = require('express-rate-limit');
 const connectToDB = require('./config/database');
+const settings = require('./config/settings');
 // require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 require('dotenv').config();
 // const path = require('path');
@@ -25,10 +26,13 @@ const walletRoutes = require('./routes/wallet');
 const { errorHandler } = require('./middleware/errorHandler');
 const { authMiddleware } = require('./middleware/auth');
 
-connectToDB();
+const env = process.env.NODE_ENV || 'development';
+const currentSettings = settings[env] || {};
+
+connectToDB(currentSettings);
 
 const app = express();
-const PORT = process.env.PORT || 5002;
+const PORT = process.env.PORT || currentSettings.port || 5002;
 
 // Security middleware
 app.use(helmet({

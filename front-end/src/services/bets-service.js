@@ -2,7 +2,7 @@ import { get, post } from '../data/crud';
  
 class BetsService {
     constructor() {
-        this.baseUrl = 'http://localhost:5000/bets';
+        this.baseUrl = 'http://localhost:5002/api/bets';
         this.getActiveRoundUrl = `${this.baseUrl}/get-active-round`;
         this.submitBetsUrl = `${this.baseUrl}/submit`;
     }

@@ -18,11 +18,11 @@ module.exports.seedTeams = async () => {
       }
 
       let teams = require('../data/teams.json');
-      for (let team of teams) {
-            Team.create({
-                  name: team.name,
-                  shortName: team.short_name,
-                  code: team.club_code
-            })
-      }
+      const payload = teams.map(team => ({
+            name: team.name,
+            shortName: team.short_name,
+            code: team.club_code
+      }));
+
+      await Team.insertMany(payload);
 }

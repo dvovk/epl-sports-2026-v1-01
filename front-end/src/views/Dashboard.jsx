@@ -68,8 +68,17 @@ const Dashboard = () => {
 
   const loadStats = async () => {
     // Mock data - replace with actual API call
+    let tb = 47;
+    if(localStorage.getItem("totalBets") == null){
+      localStorage.setItem("totalBets", tb)
+    } else {
+      tb = localStorage.getItem("totalBets")
+    }
+
+    console.log(tb)
+    
     setStats({
-      totalBets: 47,
+      totalBets: tb,
       wins: 28,
       losses: 19,
       totalWagered: 1250.50,

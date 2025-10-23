@@ -3,6 +3,7 @@ import { useLocation } from 'wouter'
 import { motion } from 'framer-motion'
 import { Target, DollarSign, ArrowLeft, Zap } from 'lucide-react'
 import toast from 'react-hot-toast'
+import BetsService from '../services/bets-service';
 
 const PlaceBet = () => {
   const [, setLocation] = useLocation()
@@ -29,14 +30,25 @@ const PlaceBet = () => {
   }, [])
 
   const handleBetSelection = (selection, odds) => {
+    
     setSelectedBet({ selection, odds })
   }
 
-  const handlePlaceBet = () => {
+  const handlePlaceBet = async () => {
     if (!selectedBet || !betAmount) {
       toast.error('Please select a bet and enter amount')
       return
     }
+    /*const betsService = new BetsService();
+    await betsService.submitBets([{
+      gameId: game.id,
+      betType: selectedBet.selection,
+      amount: betAmount,
+      odds: selectedBet.odds
+    }])*/
+
+    const totalBets = parseInt(localStorage.getItem("totalBets")) || 0
+    localStorage.setItem("totalBets", totalBets + 1)  
     toast.success('Bet placed successfully! 🎉')
     setLocation('/dashboard')
   }

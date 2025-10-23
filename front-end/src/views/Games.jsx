@@ -16,6 +16,9 @@ import {
   Zap
 } from 'lucide-react'
 import toast from 'react-hot-toast'
+import GamesService from '../services/games-service'
+
+const gamesService = new GamesService()
 
 const Games = () => {
   const [, setLocation] = useLocation()
@@ -36,79 +39,19 @@ const Games = () => {
 
   const loadGames = async () => {
     setIsLoading(true)
-    
-    // Simulate API call - replace with actual API
+
     try {
-      const response = await fetch('/api/games')
-      const data = await response.json()
-      setGames(data.games || [])
+      const response = await gamesService.getUpcomingGames()
+      const upcomingGames = response?.success && Array.isArray(response.data)
+        ? response.data
+        : []
+      setGames(upcomingGames)
     } catch (error) {
       console.error('Failed to load games from API:', error)
-      // Fallback to mock data
-      setGames([
-        {
-          id: 1,
-          homeTeam: 'Brazil',
-          awayTeam: 'Argentina',
-          date: '2024-06-15T20:00:00Z',
-          venue: 'Maracanã Stadium',
-          group: 'A',
-          status: 'upcoming',
-          bettingLines: {
-            homeWin: 2.15,
-            draw: 3.20,
-            awayWin: 3.50,
-            over25: 1.85,
-            under25: 1.95,
-            btts: 1.65,
-            noBtts: 2.20
-          },
-          homeTeamStats: {
-            fifaRank: 1,
-            form: 'WWWDL',
-            goalsScored: 12,
-            goalsConceded: 3
-          },
-          awayTeamStats: {
-            fifaRank: 3,
-            form: 'WWLWW',
-            goalsScored: 10,
-            goalsConceded: 4
-          }
-        },
-        {
-          id: 2,
-          homeTeam: 'France',
-          awayTeam: 'Germany',
-          date: '2024-06-16T18:00:00Z',
-          venue: 'Stade de France',
-          group: 'B',
-          status: 'upcoming',
-          bettingLines: {
-            homeWin: 2.40,
-            draw: 3.10,
-            awayWin: 3.00,
-            over25: 1.90,
-            under25: 1.80,
-            btts: 1.70,
-            noBtts: 2.10
-          },
-          homeTeamStats: {
-            fifaRank: 2,
-            form: 'WWWWW',
-            goalsScored: 15,
-            goalsConceded: 2
-          },
-          awayTeamStats: {
-            fifaRank: 4,
-            form: 'WLWWW',
-            goalsScored: 11,
-            goalsConceded: 5
-          }
-        }
-      ])
+      toast.error('Unable to load games. Please try again later.')
+      setGames([])
     }
-    
+
     setIsLoading(false)
   }
 
