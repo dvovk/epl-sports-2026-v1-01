@@ -12,6 +12,7 @@ class BetsService {
     }
 
     submitBets(body) {
+        console.log(body)
         return post(this.submitBetsUrl, body, {})
     }
 }

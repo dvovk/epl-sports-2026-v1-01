@@ -3,6 +3,7 @@ const Fixture = require('../models/Fixture');
 const UserBets = require('../models/UserBets');
 const User = require('../models/User')
 const mongoose = require('mongoose');
+const UpcomingGameBet = require('../models/UpcomingGameBet');
 
 const router = new express.Router();
 
@@ -75,38 +76,68 @@ function GetGameStatsWithExistingBets(fixture, bets) {
 }
 
 router.post('/submit', async (req, res) => {
-    const userId = req.user._id;
-
-    const gameIds = Object.values(req.body)
-        .filter(g => g.gameId !== '')
-        .map(g => g.gameId);
-
     try {
-        //delete existing bets if any
-       await UserBets.deleteMany({  // Dùng deleteMany thay vì remove
-            userId: userId,
-            gameId: { $in: gameIds.map(id => new mongoose.Types.ObjectId(id)) }
-        });
+        const userId = req.user.id;
+        const betRequest = Array.isArray(req.body) ? req.body[0] : req.body;
+        const {
+            gameId,
+            selection,
+            stake,
+            odds,
+        } = betRequest || {};
 
-        //create new bets
-        for (let game of Object.values(req.body)) {
-            game.userId = userId;
-            await new UserBets(game).save();
+        if (!gameId || !selection || stake === undefined || odds === undefined) {
+            return res.status(400).json({
+                success: false,
+                message: 'Missing required bet fields',
+                data: { body: req.body }
+            });
         }
+
+        let parsedUpcomingGameId;
+        try {
+            parsedUpcomingGameId = new mongoose.Types.ObjectId(gameId);
+        } catch (err) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid upcomingGameId',
+                data: {}
+            });
+        }
+
+        const parsedStake = Number(stake);
+        const parsedOdds = Number(odds);
+
+        if (!Number.isFinite(parsedStake) || !Number.isFinite(parsedOdds)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Stake and odds must be numeric',
+                data: {}
+            });
+        }
+
+        const betPayload = {
+            userId: userId,
+            upcomingGameId: parsedUpcomingGameId,
+            selection: selection,
+            stake: parsedStake,
+            odds: parsedOdds,
+        };
+
+        const bet = await UpcomingGameBet.create(betPayload);
 
         return res.status(200).json({
             success: true,
-            message: ``,
-            data: {}
+            message: 'Bet submitted successfully',
+            data: bet.toObject()
         });
-
-    } catch (err) {
-        console.log(err)
+    } catch (error) {
+        console.error('Failed to submit upcoming game bet:', error);
         return res.status(500).json({
             success: false,
-            message: err,
+            message: error.message,
             data: {}
-        })
+        });
     }
 })
 

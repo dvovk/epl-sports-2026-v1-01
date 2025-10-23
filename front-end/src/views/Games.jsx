@@ -114,7 +114,12 @@ const Games = () => {
 
   const handlePlaceBet = (game) => {
     setSelectedGame(game)
-    setLocation(`/place-bet/${game.id}`)
+    const gameId = game?._id ?? game?.gameId ?? game?.id
+    if (!gameId) {
+      toast.error('Unable to open bet slip for this game.')
+      return
+    }
+    setLocation(`/place-bet/${gameId}`)
   }
 
   const groups = ['all', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']

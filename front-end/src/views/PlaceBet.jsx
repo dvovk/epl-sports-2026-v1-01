@@ -31,18 +31,27 @@ const PlaceBet = () => {
       toast.error('Please select a bet and enter amount')
       return
     }
-    /*const betsService = new BetsService();
-    await betsService.submitBets([{
-      gameId: game.id,
-      betType: selectedBet.selection,
-      amount: betAmount,
-      odds: selectedBet.odds
-    }])*/
 
-    const totalBets = parseInt(localStorage.getItem("totalBets")) || 0
-    localStorage.setItem("totalBets", totalBets + 1)  
-    toast.success('Bet placed successfully! 🎉')
-    setLocation('/dashboard')
+    const gameId = game?._id ?? game?.gameId ?? game?.id
+    if (!gameId) {
+      toast.error('Unable to determine game. Please go back and reselect the match.')
+      return
+    }
+
+    const betsService = new BetsService();
+    try {
+      await betsService.submitBets([{
+        gameId,
+        selection: selectedBet.selection,
+        stake: betAmount,
+        odds: selectedBet.odds
+      }])
+      toast.success('Bet placed successfully! 🎉')
+      setLocation('/dashboard')
+    } catch (error) {
+      console.error('Failed to place bet', error)
+      toast.error('Failed to place bet. Please try again.')
+    }
   }
 
   if (isLoading) {
