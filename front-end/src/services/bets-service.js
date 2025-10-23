@@ -5,6 +5,7 @@ class BetsService {
         this.baseUrl = 'http://localhost:5002/api/bets';
         this.getActiveRoundUrl = `${this.baseUrl}/get-active-round`;
         this.submitBetsUrl = `${this.baseUrl}/submit`;
+        this.getBetsCountUrl = `${this.baseUrl}/count`;
     }
 
     getActiveRound() {
@@ -14,6 +15,10 @@ class BetsService {
     submitBets(body) {
         console.log(body)
         return post(this.submitBetsUrl, body, {})
+    }
+
+    getBetsCount() {
+        return get(this.getBetsCountUrl, {}, {})
     }
 }
 

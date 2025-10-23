@@ -24,6 +24,9 @@ import {
 } from 'lucide-react'
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart as RechartsPieChart, Pie, Cell } from 'recharts'
 import toast from 'react-hot-toast'
+import BetsService from '../services/bets-service'
+
+const betsService = new BetsService()
 
 const Dashboard = () => {
   const [, setLocation] = useLocation()
@@ -67,18 +70,14 @@ const Dashboard = () => {
   }
 
   const loadStats = async () => {
-    // Mock data - replace with actual API call
-    let tb = 47;
-    if(localStorage.getItem("totalBets") == null){
-      localStorage.setItem("totalBets", tb)
-    } else {
-      tb = localStorage.getItem("totalBets")
+    const response = await betsService.getBetsCount()
+    const { count } = response?.data ?? {}
+    if (!response?.success || typeof count !== 'number') {
+      throw new Error(response?.message || 'Failed to load bets count')
     }
-
-    console.log(tb)
     
     setStats({
-      totalBets: tb,
+      totalBets: count,
       wins: 28,
       losses: 19,
       totalWagered: 1250.50,
