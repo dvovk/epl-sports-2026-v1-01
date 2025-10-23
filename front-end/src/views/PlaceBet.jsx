@@ -4,6 +4,7 @@ import { motion } from 'framer-motion'
 import { Target, DollarSign, ArrowLeft, Zap } from 'lucide-react'
 import toast from 'react-hot-toast'
 import BetsService from '../services/bets-service';
+import { useGame } from '../contexts/GameContext'
 
 const PlaceBet = () => {
   const [, setLocation] = useLocation()
@@ -11,23 +12,14 @@ const PlaceBet = () => {
   const [selectedBet, setSelectedBet] = useState(null)
   const [betAmount, setBetAmount] = useState('')
   const [isLoading, setIsLoading] = useState(true)
+  const { selectedGame } = useGame()
 
   useEffect(() => {
-    // Mock game data
-    setGame({
-      id: 1,
-      homeTeam: 'Brazil',
-      awayTeam: 'Argentina',
-      date: '2024-06-15T20:00:00Z',
-      venue: 'Maracanã Stadium',
-      bettingLines: {
-        homeWin: 2.15,
-        draw: 3.20,
-        awayWin: 3.50
-      }
-    })
+    setGame(selectedGame ?? null)
+    setSelectedBet(null)
+    setBetAmount('')
     setIsLoading(false)
-  }, [])
+  }, [selectedGame])
 
   const handleBetSelection = (selection, odds) => {
     
@@ -59,6 +51,26 @@ const PlaceBet = () => {
         <div className="text-center">
           <div className="w-16 h-16 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
           <p className="text-white text-lg">Loading...</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (!game) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 flex items-center justify-center">
+        <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-8 border border-white/20 text-center max-w-md mx-auto">
+          <Target className="w-12 h-12 text-blue-400 mx-auto mb-4" />
+          <h2 className="text-2xl font-bold text-white mb-2">No game selected</h2>
+          <p className="text-gray-300 mb-6">
+            Please choose an upcoming match from the games list to place a bet.
+          </p>
+          <button
+            onClick={() => setLocation('/games')}
+            className="bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold py-3 px-6 rounded-xl hover:from-blue-700 hover:to-purple-700 transition-all duration-200"
+          >
+            Browse Games
+          </button>
         </div>
       </div>
     )

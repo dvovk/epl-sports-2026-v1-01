@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import GamesService from '../services/games-service'
+import { useGame } from '../contexts/GameContext'
 
 const gamesService = new GamesService()
 
@@ -28,6 +29,7 @@ const Games = () => {
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedGroup, setSelectedGroup] = useState('all')
   const [sortBy, setSortBy] = useState('date')
+  const { setSelectedGame } = useGame()
 
   useEffect(() => {
     loadGames()
@@ -110,8 +112,9 @@ const Games = () => {
     }
   }
 
-  const handlePlaceBet = (gameId) => {
-    setLocation(`/place-bet/${gameId}`)
+  const handlePlaceBet = (game) => {
+    setSelectedGame(game)
+    setLocation(`/place-bet/${game.id}`)
   }
 
   const groups = ['all', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']
@@ -208,7 +211,7 @@ const Games = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: index * 0.1 }}
               className="bg-white/10 backdrop-blur-sm rounded-lg p-6 hover:bg-white/15 transition-all duration-300 cursor-pointer group"
-              onClick={() => handlePlaceBet(game.id)}
+              onClick={() => handlePlaceBet(game)}
             >
               {/* Game Header */}
               <div className="flex justify-between items-start mb-4">
@@ -269,7 +272,13 @@ const Games = () => {
               </div>
 
               {/* Action Button */}
-              <button className="w-full bg-gradient-to-r from-blue-500 to-purple-600 text-white py-2 px-4 rounded-lg hover:from-blue-600 hover:to-purple-700 transition-all duration-300 flex items-center justify-center group-hover:scale-105">
+              <button
+                className="w-full bg-gradient-to-r from-blue-500 to-purple-600 text-white py-2 px-4 rounded-lg hover:from-blue-600 hover:to-purple-700 transition-all duration-300 flex items-center justify-center group-hover:scale-105"
+                onClick={(event) => {
+                  event.stopPropagation()
+                  handlePlaceBet(game)
+                }}
+              >
                 <Target className="w-4 h-4 mr-2" />
                 Place Bet
                 <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
